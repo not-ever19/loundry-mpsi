@@ -1,1 +1,21 @@
-HALO
+# Sistem Informasi Manajemen Laundry
+
+Aplikasi web untuk membantu usaha laundry mengelola transaksi, menghitung biaya,
+memantau status pesanan, dan melihat rekap pendapatan.
+
+## Dokumen
+
+- [Arahan pengembangan web laundry](ARAHAN_PENGEMBANGAN_WEB_LAUNDRY.md) — ruang lingkup MVP, peran pengguna, alur kerja, arahan teknis, kriteria penerimaan, dan saran fitur lanjutan.
+
+## Ruang Lingkup Utama
+
+- Manajemen pelanggan, layanan, tarif, dan transaksi.
+- Perhitungan biaya otomatis berdasarkan berat dan tarif layanan.
+- Status pesanan dari diterima hingga selesai.
+- Pencarian riwayat transaksi dan pengecekan status pelanggan.
+- Rekap transaksi serta pendapatan berdasarkan periode.
+- Akses admin/pemilik, petugas, dan pelanggan.
+
+## Teknologi yang Direncanakan
+
+PHP 8, Laravel, Bootstrap, JavaScript, dan MySQL 8. Rincian implementasi serta hal-hal yang perlu dikonfirmasi kepada klien tersedia di dokumen arahan pengembangan.
