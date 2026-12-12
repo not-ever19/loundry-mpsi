@@ -1,4 +1,4 @@
-<form method="POST" action="{{ isset($customer) && $customer->exists ? route('customers.update', $customer) : route('customers.store') }}">
+<form method="POST" action="{{ isset($customer) && $customer->exists ? \App\Support\RoleRoute::url('customers.update', $customer) : \App\Support\RoleRoute::url('customers.store') }}">
     @csrf
     @if (isset($customer) && $customer->exists)
         @method('PUT')
@@ -40,6 +40,6 @@
 
     <div class="d-flex gap-2 mt-4">
         <button type="submit" class="btn btn-primary">{{ isset($customer) && $customer->exists ? 'Simpan Perubahan' : 'Tambah Pelanggan' }}</button>
-        <a href="{{ route('customers.index') }}" class="btn btn-outline-secondary">Batal</a>
+        <a href="{{ \App\Support\RoleRoute::url('customers.index') }}" class="btn btn-outline-secondary">Batal</a>
     </div>
 </form>

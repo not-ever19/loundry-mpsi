@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $transaction->invoice_number.' — cuci.in')
+@section('title', $transaction->invoice_number.' â€” cuci.in')
 
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
@@ -9,10 +9,10 @@
         <p class="text-muted mb-0">Waktu masuk: {{ $transaction->entered_at->format('d/m/Y H:i') }} WIB</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <a href="{{ route('transactions.note', $transaction) }}" class="btn btn-outline-primary shadow-sm">
+        <a href="{{ \App\Support\RoleRoute::url('transactions.note', $transaction) }}" class="btn btn-outline-primary shadow-sm">
             <i class="bi bi-receipt me-1"></i> Cetak Nota
         </a>
-        <a href="{{ route('transactions.index') }}" class="btn btn-outline-secondary">
+        <a href="{{ \App\Support\RoleRoute::url('transactions.index') }}" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left me-1"></i> Kembali
         </a>
     </div>
@@ -29,7 +29,7 @@
 
                 <dl class="row mb-0 g-2">
                     <dt class="col-sm-4 text-muted fw-normal">Pelanggan</dt>
-                    <dd class="col-sm-8 fw-semibold text-dark">{{ $transaction->customer->name }} · <span class="text-muted fw-normal">{{ $transaction->customer->phone }}</span></dd>
+                    <dd class="col-sm-8 fw-semibold text-dark">{{ $transaction->customer->name }} Â· <span class="text-muted fw-normal">{{ $transaction->customer->phone }}</span></dd>
 
                     <dt class="col-sm-4 text-muted fw-normal">Layanan</dt>
                     <dd class="col-sm-8 text-dark">{{ $transaction->service->name }}</dd>
@@ -47,10 +47,10 @@
                     <dd class="col-sm-8 text-dark">{{ $transaction->completed_at?->format('d/m/Y H:i') ? $transaction->completed_at->format('d/m/Y H:i').' WIB' : 'Dalam pengerjaan' }}</dd>
 
                     <dt class="col-sm-4 text-muted fw-normal">Dibuat oleh</dt>
-                    <dd class="col-sm-8 text-dark">{{ $transaction->createdBy?->name ?? '—' }}</dd>
+                    <dd class="col-sm-8 text-dark">{{ $transaction->createdBy?->name ?? 'â€”' }}</dd>
 
                     <dt class="col-sm-4 text-muted fw-normal">Catatan</dt>
-                    <dd class="col-sm-8 text-dark">{{ $transaction->notes ?? '—' }}</dd>
+                    <dd class="col-sm-8 text-dark">{{ $transaction->notes ?? 'â€”' }}</dd>
                 </dl>
             </div>
         </div>
@@ -64,7 +64,7 @@
                     </div>
                     <p class="text-muted small mb-3">Klik tombol di bawah ini untuk memperbarui status cucian secara instan.</p>
 
-                    <form method="POST" action="{{ route('transactions.status.update', $transaction) }}" onsubmit="return confirm('Lanjutkan status menjadi {{ $nextStatus->label() }}?')">
+                    <form method="POST" action="{{ \App\Support\RoleRoute::url('transactions.status.update', $transaction) }}" onsubmit="return confirm('Lanjutkan status menjadi {{ $nextStatus->label() }}?')">
                         @csrf
                         <input type="hidden" name="status" value="{{ $nextStatus->value }}">
 
@@ -101,7 +101,7 @@
                                 <div class="text-muted small">
                                     {{ $history->created_at->format('d/m/Y H:i') }}
                                     @if ($history->changedBy)
-                                        · {{ $history->changedBy->name }}
+                                        Â· {{ $history->changedBy->name }}
                                     @endif
                                 </div>
                                 @if ($history->notes)

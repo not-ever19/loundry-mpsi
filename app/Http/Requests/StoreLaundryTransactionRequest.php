@@ -88,8 +88,16 @@ class StoreLaundryTransactionRequest extends FormRequest
 
                 $token = $this->input('submission_token');
                 $expectedToken = $this->session()->get('transaction_submission_token');
+                $activeTokens = (array) $this->session()->get('transaction_submission_tokens', []);
 
-                if (! is_string($token) || ! is_string($expectedToken) || ! hash_equals($expectedToken, $token)) {
+                $matchesLegacyToken = is_string($token)
+                    && is_string($expectedToken)
+                    && hash_equals($expectedToken, $token);
+
+                $matchesActiveToken = is_string($token) && collect($activeTokens)
+                    ->contains(fn (mixed $active): bool => is_string($active) && hash_equals($active, $token));
+
+                if (! $matchesLegacyToken && ! $matchesActiveToken) {
                     $validator->errors()->add(
                         'submission_token',
                         'Formulir sudah diproses. Muat ulang halaman untuk membuat transaksi baru.',

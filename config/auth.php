@@ -42,6 +42,18 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'admin' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
+        'petugas' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
+        'pelanggan' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
     ],
 
     /*

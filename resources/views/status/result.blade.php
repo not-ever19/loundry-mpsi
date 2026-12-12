@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Status Cucian #'.$invoiceNumber.' — cuci.in')
+@section('title', 'Status Cucian #'.$invoiceNumber.' â€” cuci.in')
 
 @section('content')
 <div class="row justify-content-center py-2">
@@ -9,13 +9,13 @@
             <div>
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb mb-1">
-                        <li class="breadcrumb-item"><a href="{{ route('status.check') }}" class="text-decoration-none text-muted">Lacak</a></li>
+                        <li class="breadcrumb-item"><a href="{{ \App\Support\RoleRoute::url('status.check') }}" class="text-decoration-none text-muted">Lacak</a></li>
                         <li class="breadcrumb-item active text-primary" aria-current="page">Hasil Lacak</li>
                     </ol>
                 </nav>
                 <h1 class="h3 fw-bold text-dark mb-0">Status Nota <span class="text-primary" style="font-family: monospace;">{{ $invoiceNumber }}</span></h1>
             </div>
-            <a href="{{ route('status.check') }}" class="btn btn-outline-secondary btn-sm">
+            <a href="{{ \App\Support\RoleRoute::url('status.check') }}" class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-arrow-left me-1"></i> Cek Nota Lain
             </a>
         </div>
@@ -30,7 +30,7 @@
                     <p class="text-muted mb-4">
                         Pastikan nomor nota dan nomor telepon yang dimasukkan sesuai dengan yang tercatat saat transaksi.
                     </p>
-                    <a href="{{ route('status.check') }}" class="btn btn-primary">
+                    <a href="{{ \App\Support\RoleRoute::url('status.check') }}" class="btn btn-primary">
                         <i class="bi bi-arrow-repeat me-1"></i> Coba Input Ulang
                     </a>
                 </div>
@@ -136,7 +136,7 @@
                         <dd class="col-sm-8 text-dark">{{ $transaction->entered_at->format('d/m/Y H:i') }}</dd>
 
                         <dt class="col-sm-4 text-muted fw-normal">Selesai</dt>
-                        <dd class="col-sm-8 text-dark">{{ $transaction->completed_at?->format('d/m/Y H:i') ?? '—' }}</dd>
+                        <dd class="col-sm-8 text-dark">{{ $transaction->completed_at?->format('d/m/Y H:i') ?? 'â€”' }}</dd>
                     </dl>
                 </div>
             </div>

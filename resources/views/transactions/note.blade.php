@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Nota '.$transaction->invoice_number.' — cuci.in')
+@section('title', 'Nota '.$transaction->invoice_number.' â€” cuci.in')
 
 @section('content')
 <div class="d-flex justify-content-end gap-2 mb-3 print-hide">
     <button type="button" class="btn btn-primary shadow-sm" onclick="window.print()">
         <i class="bi bi-printer me-1"></i> Cetak Nota
     </button>
-    <a href="{{ route('transactions.show', $transaction) }}" class="btn btn-outline-secondary">
+    <a href="{{ \App\Support\RoleRoute::url('transactions.show', $transaction) }}" class="btn btn-outline-secondary">
         <i class="bi bi-arrow-left me-1"></i> Kembali
     </a>
 </div>

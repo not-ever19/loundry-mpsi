@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCustomerRequest;
 use App\Http\Requests\UpdateCustomerRequest;
 use App\Models\Customer;
+use App\Support\RoleRoute;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -40,7 +41,7 @@ class CustomerController extends Controller
     {
         Customer::query()->create($request->validated());
 
-        return redirect()->route('customers.index')
+        return redirect()->to(RoleRoute::url('customers.index'))
             ->with('status', 'Pelanggan berhasil ditambahkan.');
     }
 
@@ -64,7 +65,7 @@ class CustomerController extends Controller
     {
         $customer->update($request->validated());
 
-        return redirect()->route('customers.index')
+        return redirect()->to(RoleRoute::url('customers.index'))
             ->with('status', 'Data pelanggan berhasil diperbarui.');
     }
 
@@ -78,7 +79,7 @@ class CustomerController extends Controller
 
         $customer->delete();
 
-        return redirect()->route('customers.index')
+        return redirect()->to(RoleRoute::url('customers.index'))
             ->with('status', 'Pelanggan berhasil dihapus.');
     }
 }

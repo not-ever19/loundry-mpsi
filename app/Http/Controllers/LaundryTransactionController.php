@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\LaundryService;
 use App\Models\LaundryTransaction;
 use App\Models\StatusHistory;
+use App\Support\RoleRoute;
 use App\TransactionStatus;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,6 +47,10 @@ class LaundryTransactionController extends Controller
 
         $submissionToken = Str::random(40);
         session()->put('transaction_submission_token', $submissionToken);
+
+        $tokens = session()->get('transaction_submission_tokens', []);
+        $tokens[] = $submissionToken;
+        session()->put('transaction_submission_tokens', array_slice($tokens, -20));
 
         return view('transactions.create', [
             'customers' => Customer::query()->orderBy('name')->get(['id', 'name', 'phone']),
@@ -88,9 +93,18 @@ class LaundryTransactionController extends Controller
             return $transaction;
         });
 
-        $request->session()->forget('transaction_submission_token');
+        $submittedToken = (string) $request->input('submission_token');
+        $tokens = array_values(array_filter(
+            (array) $request->session()->get('transaction_submission_tokens', []),
+            fn (mixed $token): bool => is_string($token) && ! hash_equals($token, $submittedToken),
+        ));
+        $request->session()->put('transaction_submission_tokens', $tokens);
 
-        return redirect()->route('transactions.show', $transaction)
+        if (hash_equals((string) $request->session()->get('transaction_submission_token', ''), $submittedToken)) {
+            $request->session()->forget('transaction_submission_token');
+        }
+
+        return redirect()->to(RoleRoute::url('transactions.show', $transaction))
             ->with('status', 'Transaksi berhasil disimpan dengan nomor nota '.$transaction->invoice_number.'.');
     }
 

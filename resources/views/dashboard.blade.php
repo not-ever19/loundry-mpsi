@@ -1,17 +1,17 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard — cuci.in')
+@section('title', 'Dashboard â€” cuci.in')
 
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h1 class="h3 fw-bold text-dark mb-1">Ringkasan Operasional</h1>
-        <p class="text-muted mb-0">Pantau pergerakan antrean cucian dan performa pendapatan secara langsung.</p>
+        <h1 class="h3 fw-bold text-dark mb-1">Ringkasan Operasional Pemilik</h1>
+        <p class="text-muted mb-0">Pantau performa pendapatan, statistik keuangan, dan antrean cucian laundry.</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="{{ route('transactions.create') }}" class="btn btn-primary d-inline-flex align-items-center gap-2 shadow-sm">
-            <i class="bi bi-plus-lg"></i>
-            <span>Transaksi Baru</span>
+        <a href="{{ route('reports.index') }}" class="btn btn-outline-primary d-inline-flex align-items-center gap-2 shadow-sm">
+            <i class="bi bi-bar-chart"></i>
+            <span>Laporan Keuangan</span>
         </a>
     </div>
 </div>
@@ -81,7 +81,7 @@
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h2 class="h5 fw-bold text-dark mb-0">Pesanan Terbaru</h2>
-                    <a href="{{ route('transactions.index') }}" class="small text-primary fw-semibold text-decoration-none">
+                    <a href="{{ \App\Support\RoleRoute::url('transactions.index') }}" class="small text-primary fw-semibold text-decoration-none">
                         Lihat Semua <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
@@ -101,7 +101,7 @@
                             @forelse ($recentTransactions as $transaction)
                                 <tr>
                                     <td>
-                                        <a href="{{ route('transactions.show', $transaction) }}" class="text-decoration-none fw-semibold text-primary font-monospace">
+                                        <a href="{{ \App\Support\RoleRoute::url('transactions.show', $transaction) }}" class="text-decoration-none fw-semibold text-primary font-monospace">
                                             {{ $transaction->invoice_number }}
                                         </a>
                                     </td>
@@ -148,10 +148,10 @@
 
                 <h3 class="h6 fw-bold text-dark mb-2">Pintasan Cepat</h3>
                 <div class="d-grid gap-2">
-                    <a href="{{ route('transactions.index') }}" class="btn btn-outline-primary btn-sm text-start">
+                    <a href="{{ \App\Support\RoleRoute::url('transactions.index') }}" class="btn btn-outline-primary btn-sm text-start">
                         <i class="bi bi-search me-1"></i> Riwayat & Pencarian Nota
                     </a>
-                    <a href="{{ route('customers.index') }}" class="btn btn-outline-secondary btn-sm text-start">
+                    <a href="{{ \App\Support\RoleRoute::url('customers.index') }}" class="btn btn-outline-secondary btn-sm text-start">
                         <i class="bi bi-people me-1"></i> Data Pelanggan
                     </a>
                     @if (auth()->user()->isAdmin())

@@ -29,7 +29,7 @@ class AuthFlowTest extends TestCase
         ]);
 
         $response->assertRedirect(route('dashboard'));
-        $this->assertAuthenticatedAs($admin);
+        $this->assertAuthenticatedAs($admin, 'admin');
     }
 
     public function test_invalid_credentials_show_validation_error(): void
@@ -59,6 +59,28 @@ class AuthFlowTest extends TestCase
         $response = $this->actingAs($pelanggan)->get(route('dashboard'));
 
         $response->assertStatus(403);
+    }
+
+    public function test_petugas_cannot_open_admin_dashboard(): void
+    {
+        $petugas = User::factory()->petugas()->create();
+
+        $response = $this->actingAs($petugas)->get(route('dashboard'));
+
+        $response->assertStatus(403);
+    }
+
+    public function test_petugas_login_redirects_to_transactions(): void
+    {
+        $petugas = User::factory()->petugas()->create();
+
+        $response = $this->post(route('login.store'), [
+            'email' => $petugas->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertRedirect(route('petugas.transactions.index'));
+        $this->assertAuthenticatedAs($petugas, 'petugas');
     }
 
     public function test_petugas_cannot_open_service_management(): void
@@ -97,5 +119,29 @@ class AuthFlowTest extends TestCase
 
         $response->assertRedirect(route('login'));
         $this->assertGuest();
+    }
+
+    public function test_admin_and_petugas_sessions_do_not_collide_in_same_browser(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $petugas = User::factory()->petugas()->create();
+
+        $this->post(route('login.store'), [
+            'email' => $admin->email,
+            'password' => 'password',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->post(route('login.store'), [
+            'email' => $petugas->email,
+            'password' => 'password',
+        ])->assertRedirect(route('petugas.transactions.index'));
+
+        $this->get(route('dashboard'))->assertStatus(200)->assertSeeText($admin->name);
+        $this->get(route('reports.index'))->assertStatus(200);
+        $this->get(route('admin.transactions.index'))->assertStatus(200)->assertSeeText('Riwayat Transaksi Cucian');
+        $this->get(route('admin.status.check'))->assertStatus(200)->assertSeeText($admin->name);
+
+        $this->get(route('petugas.transactions.index'))->assertStatus(200)->assertSeeText('Antrean Cucian');
+        $this->get(route('petugas.status.check'))->assertStatus(200)->assertSeeText($petugas->name);
     }
 }

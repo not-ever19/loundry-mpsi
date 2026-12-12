@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Cek Status Cucian — cuci.in')
+@section('title', 'Cek Status Cucian â€” cuci.in')
 
 @section('content')
 <div class="row justify-content-center py-4">
@@ -19,7 +19,7 @@
 
         <div class="card card-lift border shadow-sm">
             <div class="card-body p-4 p-md-5">
-                <form method="POST" action="{{ route('status.check.submit') }}">
+                <form method="POST" action="{{ \App\Support\RoleRoute::url('status.check.submit') }}">
                     @csrf
 
                     <div class="mb-3">

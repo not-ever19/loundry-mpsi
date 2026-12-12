@@ -315,37 +315,53 @@
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('status.*') ? 'active' : '' }}" href="{{ route('status.check') }}">
+                        <a class="nav-link {{ request()->routeIs('status.*', 'admin.status.*', 'petugas.status.*') ? 'active' : '' }}" href="{{ \App\Support\RoleRoute::url('status.check') }}">
                             <i class="bi bi-search me-1"></i> Cek Status
                         </a>
                     </li>
                     @auth
-                        @if (auth()->user()->isAdmin() || auth()->user()->isPetugas())
+                        @if (auth()->user()->isPetugas())
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('petugas.transactions.create', 'transactions.create') ? 'active' : '' }} fw-semibold text-primary" href="{{ route('petugas.transactions.create') }}">
+                                    <i class="bi bi-calculator me-1"></i> Kasir Baru
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('petugas.transactions.index', 'petugas.transactions.show', 'transactions.index', 'transactions.show') ? 'active' : '' }}" href="{{ route('petugas.transactions.index') }}">
+                                    <i class="bi bi-clock-history me-1"></i> Antrean Cucian
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('petugas.customers.*', 'customers.*') ? 'active' : '' }}" href="{{ route('petugas.customers.index') }}">
+                                    <i class="bi bi-people me-1"></i> Pelanggan
+                                </a>
+                            </li>
+                        @endif
+
+                        @if (auth()->user()->isAdmin())
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
                                     <i class="bi bi-grid-1x2 me-1"></i> Dashboard
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('transactions.*') ? 'active' : '' }}" href="{{ route('transactions.index') }}">
-                                    <i class="bi bi-receipt me-1"></i> Transaksi
+                                <a class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}">
+                                    <i class="bi bi-bar-chart me-1"></i> Laporan
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}" href="{{ route('customers.index') }}">
-                                    <i class="bi bi-people me-1"></i> Pelanggan
+                                <a class="nav-link {{ request()->routeIs('admin.transactions.*', 'transactions.*') ? 'active' : '' }}" href="{{ route('admin.transactions.index') }}">
+                                    <i class="bi bi-receipt me-1"></i> Riwayat Transaksi
                                 </a>
                             </li>
-                        @endif
-                        @if (auth()->user()->isAdmin())
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('services.*') ? 'active' : '' }}" href="{{ route('services.index') }}">
                                     <i class="bi bi-tag me-1"></i> Layanan & Tarif
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}">
-                                    <i class="bi bi-bar-chart me-1"></i> Laporan
+                                <a class="nav-link {{ request()->routeIs('admin.customers.*', 'customers.*') ? 'active' : '' }}" href="{{ route('admin.customers.index') }}">
+                                    <i class="bi bi-people me-1"></i> Pelanggan
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -374,6 +390,7 @@
                         <li class="nav-item">
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
+                                <input type="hidden" name="guard" value="{{ auth()->user()->role->value }}">
                                 <button type="submit" class="btn btn-outline-secondary btn-sm">
                                     <i class="bi bi-box-arrow-right me-1"></i> Keluar
                                 </button>
@@ -382,7 +399,7 @@
                     @else
                         <li class="nav-item">
                             <a class="btn btn-primary btn-sm px-3" href="{{ route('login') }}">
-                                <i class="bi bi-box-arrow-in-right me-1"></i> Masuk Petugas
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Masuk
                             </a>
                         </li>
                     @endauth
@@ -431,7 +448,5 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     @stack('scripts')
-</body>
-</html>
 </body>
 </html>

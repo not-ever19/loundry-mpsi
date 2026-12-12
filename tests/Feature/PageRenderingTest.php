@@ -50,7 +50,7 @@ class PageRenderingTest extends TestCase
 
         $this->actingAs($petugas);
 
-        $this->get(route('dashboard'))->assertStatus(200);
+        $this->get(route('dashboard'))->assertStatus(403);
         $this->get(route('customers.index'))->assertStatus(200);
         $this->get(route('customers.create'))->assertStatus(200);
         $this->get(route('customers.edit', $customer))->assertStatus(200);

@@ -24,9 +24,19 @@
                     <i class="bi bi-box-arrow-in-right me-2"></i> Masuk Petugas
                 </a>
             @else
-                <a href="{{ route('dashboard') }}" class="btn btn-outline-primary btn-lg px-4">
-                    <i class="bi bi-speedometer2 me-2"></i> Buka Dashboard
-                </a>
+                @if (auth()->user()->isAdmin())
+                    <a href="{{ route('dashboard') }}" class="btn btn-outline-primary btn-lg px-4">
+                        <i class="bi bi-speedometer2 me-2"></i> Buka Dashboard
+                    </a>
+                @elseif (auth()->user()->isPetugas())
+                    <a href="{{ route('transactions.index') }}" class="btn btn-outline-primary btn-lg px-4">
+                        <i class="bi bi-receipt me-2"></i> Buka Kasir & Antrean
+                    </a>
+                @else
+                    <a href="{{ route('portal.index') }}" class="btn btn-outline-primary btn-lg px-4">
+                        <i class="bi bi-bag-check me-2"></i> Pesanan Saya
+                    </a>
+                @endif
             @endguest
         </div>
 

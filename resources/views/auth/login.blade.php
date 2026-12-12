@@ -19,7 +19,7 @@
                     <p class="text-muted small">Pintu masuk sistem operasional laundry Anda.</p>
                 </div>
 
-                <form method="POST" action="{{ route('login.store') }}">
+                <form method="POST" action="{{ route('login.store') }}" id="login-form">
                     @csrf
 
                     <div class="mb-3">
@@ -43,17 +43,56 @@
                         <label class="form-check-label text-muted small" for="remember">Ingat sesi saya di perangkat ini</label>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100 py-2 fs-6 shadow-sm">
+                    <button type="submit" class="btn btn-primary w-100 py-2 fs-6 shadow-sm" id="btn-submit">
                         <i class="bi bi-box-arrow-in-right me-1"></i> Masuk Sekarang
                     </button>
                 </form>
 
                 <div class="p-3 rounded-3 bg-light border mt-4">
-                    <div class="small fw-semibold text-muted mb-1">Akun Percobaan (Demo):</div>
-                    <div class="small text-muted" style="font-size: 0.8rem;">
-                        Admin: <code>admin@laundry.test</code><br>
-                        Petugas: <code>petugas@laundry.test</code><br>
-                        Kata sandi: <code>password</code>
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="small fw-bold text-dark">
+                            <i class="bi bi-lightning-charge-fill text-warning me-1"></i> 1-Klik Masuk (Akun Demo):
+                        </span>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.7rem;">Sekali Klik</span>
+                    </div>
+                    <p class="text-muted small mb-2" style="font-size: 0.775rem;">
+                        Klik salah satu tombol di bawah, email & sandi akan langsung terisi dan otomatis masuk:
+                    </p>
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary d-flex align-items-center justify-content-between bg-white text-start shadow-sm py-2 px-3 border" onclick="quickFillAndLogin('admin@laundry.test', 'password', this)">
+                            <div>
+                                <span class="fw-bold d-block text-dark"><i class="bi bi-shield-lock-fill text-primary me-1"></i> Masuk sebagai Admin</span>
+                                <span class="text-muted small" style="font-size: 0.75rem;">admin@laundry.test</span>
+                            </div>
+                            <span class="badge bg-primary text-white rounded-pill px-2 py-1 small">
+                                Masuk <i class="bi bi-arrow-right"></i>
+                            </span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary d-flex align-items-center justify-content-between bg-white text-start shadow-sm py-2 px-3 border" onclick="quickFillAndLogin('petugas@laundry.test', 'password', this)">
+                            <div>
+                                <span class="fw-bold d-block text-dark"><i class="bi bi-person-badge-fill text-info me-1"></i> Masuk sebagai Petugas</span>
+                                <span class="text-muted small" style="font-size: 0.75rem;">petugas@laundry.test</span>
+                            </div>
+                            <span class="badge bg-primary text-white rounded-pill px-2 py-1 small">
+                                Masuk <i class="bi bi-arrow-right"></i>
+                            </span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary d-flex align-items-center justify-content-between bg-white text-start shadow-sm py-2 px-3 border" onclick="quickFillAndLogin('pelanggan@laundry.test', 'password', this)">
+                            <div>
+                                <span class="fw-bold d-block text-dark"><i class="bi bi-person-heart text-success me-1"></i> Masuk sebagai Pelanggan</span>
+                                <span class="text-muted small" style="font-size: 0.75rem;">pelanggan@laundry.test</span>
+                            </div>
+                            <span class="badge bg-primary text-white rounded-pill px-2 py-1 small">
+                                Masuk <i class="bi bi-arrow-right"></i>
+                            </span>
+                        </button>
+                    </div>
+
+                    <div class="text-center mt-3 pt-2 border-top">
+                        <span class="small text-muted">Pelanggan tanpa akun?</span>
+                        <a href="{{ route('status.check') }}" class="small fw-semibold text-primary text-decoration-none ms-1">
+                            Lacak Cucian Tanpa Login <i class="bi bi-arrow-right"></i>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -61,3 +100,36 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    function quickFillAndLogin(email, password, buttonElement) {
+        const emailField = document.getElementById('email');
+        const passwordField = document.getElementById('password');
+        const form = document.getElementById('login-form');
+        const submitBtn = document.getElementById('btn-submit');
+
+        emailField.value = email;
+        passwordField.value = password;
+
+        if (buttonElement) {
+            buttonElement.classList.add('disabled');
+            buttonElement.innerHTML = `
+                <div class="d-flex align-items-center gap-2">
+                    <span class="spinner-border spinner-border-sm text-primary" role="status"></span>
+                    <span class="fw-bold text-primary small">Mengisi & masuk...</span>
+                </div>
+            `;
+        }
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Mengalihkan...';
+        }
+
+        setTimeout(() => {
+            form.submit();
+        }, 120);
+    }
+</script>
+@endpush

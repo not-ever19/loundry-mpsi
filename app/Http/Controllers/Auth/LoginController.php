@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
 use App\UserRole;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -21,24 +23,42 @@ class LoginController extends Controller
     public function login(LoginRequest $request): RedirectResponse
     {
         $credentials = $request->safe()->only(['email', 'password']);
+        $user = User::query()->where('email', $credentials['email'])->first();
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             throw ValidationException::withMessages([
                 'email' => 'Email atau kata sandi tidak sesuai.',
             ]);
         }
 
+        Auth::guard('web')->logout();
+        Auth::guard($user->role->value)->login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        return redirect()->intended($this->redirectPathFor(Auth::user()->role));
+        return redirect($this->redirectPathFor($user->role));
     }
 
     public function logout(Request $request): RedirectResponse
     {
-        Auth::guard('web')->logout();
+        $guard = $request->input('guard');
+        $guards = ['admin', 'petugas', 'pelanggan', 'web'];
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        if (is_string($guard) && in_array($guard, $guards, true)) {
+            Auth::guard($guard)->logout();
+        } else {
+            foreach ($guards as $activeGuard) {
+                Auth::guard($activeGuard)->logout();
+            }
+        }
+
+        $stillAuthenticated = collect($guards)->contains(
+            fn (string $activeGuard): bool => Auth::guard($activeGuard)->check(),
+        );
+
+        if (! $stillAuthenticated) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         return redirect()->route('login')->with('status', 'Anda telah keluar.');
     }
@@ -47,7 +67,7 @@ class LoginController extends Controller
     {
         return match ($role) {
             UserRole::Admin => route('dashboard'),
-            UserRole::Petugas => route('dashboard'),
+            UserRole::Petugas => route('petugas.transactions.index'),
             UserRole::Pelanggan => route('portal.index'),
         };
     }

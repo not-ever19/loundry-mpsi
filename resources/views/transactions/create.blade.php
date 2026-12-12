@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Transaksi Baru — cuci.in')
+@section('title', 'Transaksi Baru â€” cuci.in')
 
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
@@ -8,7 +8,7 @@
         <h1 class="h3 fw-bold text-dark mb-1">Transaksi Baru</h1>
         <p class="text-muted mb-0">Total biaya cucian dihitung secara otomatis berdasarkan tarif per kg.</p>
     </div>
-    <a href="{{ route('transactions.index') }}" class="btn btn-outline-secondary btn-sm">
+    <a href="{{ \App\Support\RoleRoute::url('transactions.index') }}" class="btn btn-outline-secondary btn-sm">
         <i class="bi bi-arrow-left me-1"></i> Kembali ke Riwayat
     </a>
 </div>
@@ -22,7 +22,7 @@
     </div>
 @endif
 
-<form method="POST" action="{{ route('transactions.store') }}" id="transaction-form">
+<form method="POST" action="{{ \App\Support\RoleRoute::url('transactions.store') }}" id="transaction-form">
     @csrf
     <input type="hidden" name="submission_token" value="{{ $submissionToken }}">
 
@@ -41,10 +41,10 @@
                     <div class="mb-3">
                         <label for="customer_id" class="form-label fw-semibold text-dark">Pilih pelanggan terdaftar</label>
                         <select id="customer_id" name="customer_id" class="form-select @error('customer_id') is-invalid @enderror">
-                            <option value="">— Input pelanggan baru —</option>
+                            <option value="">â€” Input pelanggan baru â€”</option>
                             @foreach ($customers as $customer)
                                 <option value="{{ $customer->id }}" @selected(old('customer_id') == $customer->id)>
-                                    {{ $customer->name }} · {{ $customer->phone }}
+                                    {{ $customer->name }} Â· {{ $customer->phone }}
                                 </option>
                             @endforeach
                         </select>
@@ -111,7 +111,7 @@
                                 <option value="">Pilih layanan</option>
                                 @foreach ($services as $service)
                                     <option value="{{ $service->id }}" data-price="{{ $service->price_per_kg }}" @selected(old('laundry_service_id') == $service->id)>
-                                        {{ $service->name }} — Rp {{ number_format((float) $service->price_per_kg, 0, ',', '.') }}/kg
+                                        {{ $service->name }} â€” Rp {{ number_format((float) $service->price_per_kg, 0, ',', '.') }}/kg
                                     </option>
                                 @endforeach
                             </select>
@@ -125,6 +125,15 @@
                             <div class="input-group">
                                 <input id="weight_kg" name="weight_kg" type="number" class="form-control @error('weight_kg') is-invalid @enderror" value="{{ old('weight_kg') }}" min="0.01" max="1000" step="0.01" placeholder="Contoh: 3.5" required>
                                 <span class="input-group-text bg-light fw-semibold text-muted">kg</span>
+                            </div>
+                            <div class="mt-2 d-flex flex-wrap gap-1 align-items-center">
+                                <span class="small text-muted me-1" style="font-size: 0.775rem;">Tombol Cepat:</span>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.775rem;" onclick="addWeight(0.5)">+0.5</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.775rem;" onclick="addWeight(1)">+1 kg</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.775rem;" onclick="addWeight(2)">+2 kg</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.775rem;" onclick="addWeight(3)">+3 kg</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.775rem;" onclick="addWeight(5)">+5 kg</button>
+                                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size: 0.775rem;" onclick="resetWeight()">C</button>
                             </div>
                             @error('weight_kg')
                                 <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -156,11 +165,16 @@
             <div class="card border-0 shadow-sm sticky-lg-top overflow-hidden" style="top: 5rem;">
                 <div class="p-4" style="background: linear-gradient(135deg, #0062FF 0%, #0047BA 100%); color: white;">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="badge bg-white text-primary rounded-pill px-3 py-1 fw-bold small">Kalkulator Biaya</span>
-                        <span class="small text-white-50 font-monospace">cuci.in</span>
+                        <span class="badge bg-white text-primary rounded-pill px-3 py-1 fw-bold small"><i class="bi bi-receipt-cutoff me-1"></i> Kasir POS cuci.in</span>
+                        <span class="small text-white-50 font-monospace">Sistem Otomatis</span>
                     </div>
-                    <div class="small text-white-50 mt-2">TOTAL TAGIHAN</div>
-                    <div class="display-6 fw-bold text-white mt-1" id="total-display" style="letter-spacing: -0.5px;">Rp 0</div>
+                    <div class="small text-white-50 mt-2">TOTAL TAGIHAN KASIR</div>
+                    <div class="display-5 fw-bold text-white mt-1" id="total-display" style="letter-spacing: -0.5px; font-family: monospace;">Rp 0</div>
+                    
+                    <div class="p-2 rounded-2 mt-2 bg-white bg-opacity-10 border border-white border-opacity-25 small text-white d-flex align-items-center gap-2">
+                        <i class="bi bi-magic fs-6"></i>
+                        <span>No. Nota Terbit Otomatis: <strong class="font-monospace">INV-{{ date('Ymd') }}-XXXXXX</strong></span>
+                    </div>
                 </div>
 
                 <div class="card-body p-4 bg-white border">
@@ -173,15 +187,15 @@
 
                     <div class="d-flex justify-content-between py-2 border-bottom">
                         <span class="text-muted">Berat Terhitung</span>
-                        <span class="fw-semibold text-dark" id="weight-display">0 kg</span>
+                        <span class="fw-semibold text-dark fs-6" id="weight-display">0 kg</span>
                     </div>
 
                     <div class="p-3 rounded-3 bg-light border mt-3">
                         <div class="d-flex align-items-center gap-2 text-primary small fw-semibold mb-1">
-                            <i class="bi bi-info-circle"></i> Catatan Kasir
+                            <i class="bi bi-check-circle"></i> Alur Kasir:
                         </div>
                         <div class="text-muted small">
-                            Status awal otomatis <strong>Diterima</strong>. Nota digital akan terbit setelah transaksi disimpan.
+                            Status awal cucian langsung masuk sebagai <strong>Diterima</strong>. Nota digital langsung siap dicetak setelah disimpan.
                         </div>
                     </div>
 
@@ -189,10 +203,10 @@
                         <div class="alert alert-danger mt-3 mb-0">{{ $message }}</div>
                     @enderror
 
-                    <button type="submit" class="btn btn-primary w-100 py-2 fs-6 shadow-sm mt-4" id="submit-button" @disabled($services->isEmpty())>
-                        <i class="bi bi-check2-circle me-1"></i> Simpan Transaksi
+                    <button type="submit" class="btn btn-primary w-100 py-3 fs-6 fw-bold shadow-sm mt-4" id="submit-button" @disabled($services->isEmpty())>
+                        <i class="bi bi-printer me-1"></i> Simpan & Terbitkan Nota
                     </button>
-                    <p class="text-muted small text-center mt-2 mb-0">Tekan sekali untuk mencegah pembuatan nota ganda.</p>
+                    <p class="text-muted small text-center mt-2 mb-0">Nomor nota unik otomatis dibuat oleh sistem.</p>
                 </div>
             </div>
         </div>
@@ -235,12 +249,23 @@
         totalDisplay.textContent = currencyFormatter.format(price * weight);
     }
 
+    function addWeight(val) {
+        let current = parseFloat(weightInput.value) || 0;
+        weightInput.value = (current + val).toFixed(2).replace(/\.00$/, '');
+        updateCostPreview();
+    }
+
+    function resetWeight() {
+        weightInput.value = '';
+        updateCostPreview();
+    }
+
     customerSelect.addEventListener('change', toggleCustomerFields);
     serviceSelect.addEventListener('change', updateCostPreview);
     weightInput.addEventListener('input', updateCostPreview);
     transactionForm.addEventListener('submit', () => {
         submitButton.disabled = true;
-        submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menyimpan...';
+        submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Menerbitkan Nota...';
     });
 
     toggleCustomerFields();

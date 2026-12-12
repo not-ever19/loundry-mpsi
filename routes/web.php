@@ -19,41 +19,59 @@ Route::post('/cek-status', [PublicStatusController::class, 'check'])
     ->middleware('throttle:status-check')
     ->name('status.check.submit');
 
-Route::get('/login', [LoginController::class, 'showLoginForm'])
-    ->middleware('guest')
-    ->name('login');
+Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])
-    ->middleware(['guest', 'throttle:login'])
+    ->middleware('throttle:login')
     ->name('login.store');
 Route::post('/logout', [LoginController::class, 'logout'])
-    ->middleware('auth')
     ->name('logout');
 
-Route::middleware('auth')->group(function (): void {
-    Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->middleware('role:admin,petugas')
-        ->name('dashboard');
+Route::middleware(['guard:pelanggan', 'auth:pelanggan,web', 'role:pelanggan'])->group(function (): void {
+    Route::get('/portal', [CustomerPortalController::class, 'index'])->name('portal.index');
+    Route::get('/portal/{transaction}', [CustomerPortalController::class, 'show'])->name('portal.show');
+});
 
-    Route::get('/portal', [CustomerPortalController::class, 'index'])
-        ->middleware('role:pelanggan')
-        ->name('portal.index');
-    Route::get('/portal/{transaction}', [CustomerPortalController::class, 'show'])
-        ->middleware('role:pelanggan')
-        ->name('portal.show');
+Route::prefix('petugas')->name('petugas.')->middleware(['guard:petugas', 'auth:petugas,web', 'role:petugas'])->group(function (): void {
+    Route::get('/cek-status', [PublicStatusController::class, 'index'])->name('status.check');
+    Route::post('/cek-status', [PublicStatusController::class, 'check'])
+        ->middleware('throttle:status-check')
+        ->name('status.check.submit');
+    Route::resource('customers', CustomerController::class);
+    Route::resource('transactions', LaundryTransactionController::class)
+        ->only(['index', 'create', 'store', 'show']);
+    Route::get('/transactions/{transaction}/note', [LaundryTransactionController::class, 'note'])
+        ->name('transactions.note');
+    Route::post('/transactions/{transaction}/status', [TransactionStatusController::class, 'update'])
+        ->name('transactions.status.update');
+});
 
-    Route::middleware('role:admin,petugas')->group(function (): void {
-        Route::resource('customers', CustomerController::class);
-        Route::resource('transactions', LaundryTransactionController::class)
-            ->only(['index', 'create', 'store', 'show']);
-        Route::get('/transactions/{transaction}/note', [LaundryTransactionController::class, 'note'])
-            ->name('transactions.note');
-        Route::post('/transactions/{transaction}/status', [TransactionStatusController::class, 'update'])
-            ->name('transactions.status.update');
-    });
+Route::prefix('admin')->name('admin.')->middleware(['guard:admin', 'auth:admin,web', 'role:admin'])->group(function (): void {
+    Route::get('/cek-status', [PublicStatusController::class, 'index'])->name('status.check');
+    Route::post('/cek-status', [PublicStatusController::class, 'check'])
+        ->middleware('throttle:status-check')
+        ->name('status.check.submit');
+    Route::resource('customers', CustomerController::class);
+    Route::resource('transactions', LaundryTransactionController::class)
+        ->only(['index', 'create', 'store', 'show']);
+    Route::get('/transactions/{transaction}/note', [LaundryTransactionController::class, 'note'])
+        ->name('transactions.note');
+    Route::post('/transactions/{transaction}/status', [TransactionStatusController::class, 'update'])
+        ->name('transactions.status.update');
+});
 
-    Route::middleware('role:admin')->group(function (): void {
-        Route::resource('users', UserController::class);
-        Route::resource('services', LaundryServiceController::class);
-        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
-    });
+Route::middleware(['guard:admin', 'auth:admin,web', 'role:admin'])->group(function (): void {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('users', UserController::class);
+    Route::resource('services', LaundryServiceController::class);
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+});
+
+Route::middleware(['auth:admin,petugas,web', 'role:admin,petugas'])->group(function (): void {
+    Route::resource('customers', CustomerController::class);
+    Route::resource('transactions', LaundryTransactionController::class)
+        ->only(['index', 'create', 'store', 'show']);
+    Route::get('/transactions/{transaction}/note', [LaundryTransactionController::class, 'note'])
+        ->name('transactions.note');
+    Route::post('/transactions/{transaction}/status', [TransactionStatusController::class, 'update'])
+        ->name('transactions.status.update');
 });

@@ -167,4 +167,29 @@ class LaundryTransactionTest extends TestCase
 
         return (string) session('transaction_submission_token');
     }
+
+    public function test_opening_two_create_tabs_allows_submitting_first_tab_token(): void
+    {
+        $petugas = User::factory()->petugas()->create();
+        $customer = Customer::factory()->create();
+        $service = LaundryService::factory()->create();
+
+        $firstToken = $this->submissionToken($petugas);
+        $this->submissionToken($petugas);
+
+        $response = $this->actingAs($petugas)->post(route('transactions.store'), [
+            'customer_id' => $customer->id,
+            'laundry_service_id' => $service->id,
+            'weight_kg' => '2.5',
+            'entered_at' => now()->format('Y-m-d\TH:i'),
+            'notes' => 'Tab pertama',
+            'submission_token' => $firstToken,
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('laundry_transactions', [
+            'customer_id' => $customer->id,
+            'notes' => 'Tab pertama',
+        ]);
+    }
 }
